@@ -1,0 +1,28 @@
+@import "@fontsource/playfair-display";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global body styling */
+body {
+  font-family: 'Playfair Display', serif;
+  background-color: #FDEFF2; /* floral */
+  color: #4B2E83; /* deep purple accent */
+}
+
+/* Optional: Logo animation */
+@keyframes logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo-spin {
+    animation: logo-spin infinite 20s linear;
+  }
+}
