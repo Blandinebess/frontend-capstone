@@ -1,5 +1,6 @@
 import { useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
+import { post, uploadFile } from "../lib/api";
 
 export default function Register() {
   const [username, setUsername] = useState("");
@@ -14,36 +15,14 @@ export default function Register() {
 
     try {
       // Step 1: Register user
-      const res = await fetch("http://localhost:3001/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password, role }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        toast.error(data.message || "Error registering");
-        setLoading(false);
-        return;
-      }
+      await post("/auth/register", { username, password, role });
 
       // Step 2: Upload profile picture (optional)
       if (image) {
-        const formData = new FormData();
-        formData.append("image", image);
-
-        const uploadRes = await fetch(
-          `http://localhost:3001/auth/${username}/upload-picture`,
-          {
-            method: "POST",
-            body: formData,
-          }
-        );
-
-        const uploadData = await uploadRes.json();
-        if (!uploadRes.ok) {
-          toast.error(uploadData.message || "Image upload failed");
+        try {
+          await uploadFile(`/auth/${username}/upload-picture`, image);
+        } catch (uploadErr) {
+          toast.error(uploadErr.payload?.message || "Image upload failed");
         }
       }
 

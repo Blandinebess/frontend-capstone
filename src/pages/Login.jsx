@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import toast, { Toaster } from "react-hot-toast";
+import { post } from "../lib/api";
 
 export default function Login() {
   const [email, setEmail] = useState(""); // ✅ changed from username
@@ -14,24 +15,13 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const res = await fetch("http://localhost:3001/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }), // ✅ match backend
-      });
-
-      const data = await res.json();
-
-      if (res.ok) {
-        toast.success("Login successful");
-        const storage = remember ? localStorage : sessionStorage;
-        storage.setItem("token", data.token); // ✅ rubric: token stored
-        navigate("/dashboard"); // ✅ rubric: redirect after login
-      } else {
-        toast.error(data.message || "Login failed");
-      }
-    } catch {
-      toast.error("Network error");
+      const data = await post("/auth/login", { email, password });
+      toast.success("Login successful");
+      const storage = remember ? localStorage : sessionStorage;
+      storage.setItem("token", data.token); // ✅ rubric: token stored
+      navigate("/dashboard"); // ✅ rubric: redirect after login
+    } catch (err) {
+      toast.error(err.payload?.message || "Login failed");
     } finally {
       setLoading(false);
     }

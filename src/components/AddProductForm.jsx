@@ -1,44 +1,79 @@
 import { useState } from "react";
+import { addProduct } from "../lib/api"; // ✅ Use addProduct instead of post
+import toast from "react-hot-toast";
 
-export default function AddProductForm({ onAdd }) {
-  const [name, setName] = useState("");
-  const [stock, setStock] = useState("");
-  const [price, setPrice] = useState("");
+export default function AddProductForm({ onSuccess }) {
+  const [formData, setFormData] = useState({
+    name: "",
+    price: "",
+    stock_quantity: "", // ✅ Changed to stock_quantity to match API
+  });
 
-  const handleSubmit = (e) => {
+  const token = localStorage.getItem("token"); // ✅ Get token
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onAdd({ name, stock: Number(stock), price: Number(price) });
-    setName("");
-    setStock("");
-    setPrice("");
+    try {
+      await addProduct(formData, token); // ✅ Use addProduct with token
+      toast.success("Product added successfully!");
+      setFormData({ name: "", price: "", stock_quantity: "" }); // ✅ Reset with stock_quantity
+      if (onSuccess) onSuccess();
+    } catch (err) {
+      toast.error("Failed to add product");
+      console.error("Add product error:", err.message);
+    }
   };
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white p-6 rounded shadow font-elegant"
+      className="fade-in bg-white p-6 rounded-lg shadow-lg mb-8 border border-accent-gold max-w-xl font-serif text-deep-purple"
     >
-      <h2 className="text-2xl text-royal font-bold mb-4">Add Product</h2>
+      <h3 className="text-xl font-bold mb-4">Add Product</h3>
+
+      <label className="block mb-2 text-sm font-medium">Name</label>
       <input
-        className="border p-2 w-full mb-3"
-        placeholder="Name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
+        type="text"
+        name="name"
+        value={formData.name}
+        onChange={handleChange}
+        placeholder="Product Name"
+        className="w-full p-2 border border-gray-300 rounded mb-4"
+        required
       />
+
+      <label className="block mb-2 text-sm font-medium">Price</label>
       <input
-        className="border p-2 w-full mb-3"
-        placeholder="Stock"
-        value={stock}
-        onChange={(e) => setStock(e.target.value)}
-      />
-      <input
-        className="border p-2 w-full mb-3"
+        type="number"
+        name="price"
+        value={formData.price}
+        onChange={handleChange}
         placeholder="Price"
-        value={price}
-        onChange={(e) => setPrice(e.target.value)}
+        step="0.01"
+        className="w-full p-2 border border-gray-300 rounded mb-4"
+        required
       />
-      <button className="bg-royal text-white py-2 px-4 rounded hover:bg-gold hover:text-royal transition">
-        Add
+
+      <label className="block mb-2 text-sm font-medium">Stock</label>
+      <input
+        type="number"
+        name="stock_quantity"
+        value={formData.stock_quantity}
+        onChange={handleChange}
+        placeholder="Stock Quantity"
+        className="w-full p-2 border border-gray-300 rounded mb-4"
+        required
+      />
+
+      <button
+        type="submit"
+        className="mt-4 bg-accent-gold text-white px-4 py-2 rounded hover:bg-yellow-600 transition w-full"
+      >
+        Add Product
       </button>
     </form>
   );

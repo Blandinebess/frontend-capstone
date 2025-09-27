@@ -2,6 +2,7 @@ import { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { post } from "../lib/api";
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -24,13 +25,7 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await axios.post(
-        "http://localhost:3001/auth/register",
-        formData,
-        {
-          headers: { "Content-Type": "application/json" },
-        }
-      );
+      const res = await post("/auth/register", formData);
 
       toast.success(res.data.message || "Registration successful!");
       navigate("/login"); // ✅ Redirect after success

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { get, fetchDashboardStats } from "../lib/api";
 
 export default function Dashboard() {
   const [username, setUsername] = useState("");
@@ -12,23 +13,13 @@ export default function Dashboard() {
   useEffect(() => {
     async function fetchUserAndStats() {
       try {
-        const res = await fetch("http://localhost:3001/auth/me", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await res.json();
-        if (res.ok) {
-          setUsername(data.username);
-          setRole(data.role);
-        }
+        const userData = await get("/auth/me");
+        setUsername(userData.username);
+        setRole(userData.role);
 
-        const statsRes = await fetch("http://localhost:3001/dashboard/stats", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const statsData = await statsRes.json();
-        if (statsRes.ok) {
-          setStats(statsData);
-        }
-      } catch (err) {
+        const statsData = await fetchDashboardStats();
+        setStats(statsData);
+      } catch {
         toast.error("Failed to load dashboard");
       }
     }
